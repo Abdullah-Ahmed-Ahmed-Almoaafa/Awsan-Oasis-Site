@@ -9,7 +9,7 @@ const cairo = Cairo({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#c27803",
+  themeColor: "#d9820b",
 };
 
 export const metadata: Metadata = {
