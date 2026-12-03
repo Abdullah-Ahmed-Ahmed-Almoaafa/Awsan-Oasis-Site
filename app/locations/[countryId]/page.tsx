@@ -72,7 +72,7 @@ export default function CountryCitiesPage({
       </div>
 
       {/* ترويسة الدولة */}
-      {!loading && country && (
+      {/* {!loading && country && (
         <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <span className="text-5xl">{country.flag}</span>
@@ -90,7 +90,7 @@ export default function CountryCitiesPage({
             عدد المدن المتوفرة: {cities.length}
           </div>
         </div>
-      )}
+      )} */}
 
       {/* شبكة عرض المدن */}
       {loading ? (
