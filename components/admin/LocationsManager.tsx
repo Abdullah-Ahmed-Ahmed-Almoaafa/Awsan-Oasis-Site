@@ -1,5 +1,5 @@
 "use client";
-
+import { findCountryFlag } from "@/lib/countryFlags";
 import { useState, useEffect } from "react";
 import {
   ICountry,
@@ -609,7 +609,7 @@ export default function LocationsManager() {
 }
 
 // =====================================================================
-// مودال إضافة / تعديل دولة
+// مودال إضافة / تعديل دولة (مع الملء التلقائي الذكي للعلم)
 // =====================================================================
 function CountryModal({
   initialData,
@@ -622,13 +622,43 @@ function CountryModal({
 }) {
   const [nameAr, setNameAr] = useState(initialData?.nameAr || "");
   const [nameEn, setNameEn] = useState(initialData?.nameEn || "");
-  const [flag, setFlag] = useState(initialData?.flag || "🇾🇪");
+  const [flag, setFlag] = useState(initialData?.flag || "");
+  const [isAutoFlag, setIsAutoFlag] = useState<boolean>(!initialData?.flag);
+  const [isManualOverride, setIsManualOverride] = useState<boolean>(false);
   const [images, setImages] = useState<string[]>(initialData?.images || []);
   const [order, setOrder] = useState<number>(initialData?.order ?? 1);
   const [isActive, setIsActive] = useState<boolean>(
     initialData?.isActive ?? true
   );
   const [saving, setSaving] = useState(false);
+
+  // تحديث العلم تلقائياً عند تغيير الاسم العربي أو الإنجليزي (في الإضافة والتعديل)
+  const syncAutoFlag = (nextAr: string, nextEn: string, force = false) => {
+    if (isManualOverride && !force) return;
+    const detectedFlag = findCountryFlag(nextAr, nextEn);
+    if (detectedFlag) {
+      setFlag(detectedFlag);
+      setIsAutoFlag(true);
+      if (force) setIsManualOverride(false);
+    }
+  };
+
+  const handleNameArChange = (val: string) => {
+    setNameAr(val);
+    syncAutoFlag(val, nameEn);
+  };
+
+  const handleNameEnChange = (val: string) => {
+    setNameEn(val);
+    syncAutoFlag(nameAr, val);
+  };
+
+  const handleManualFlagChange = (val: string) => {
+    setFlag(val);
+    setIsAutoFlag(false);
+    // إذا أفرغ المستخدم الخانة بالكامل، نعيد تفعيل التلقائي تلقائياً
+    setIsManualOverride(val.trim().length > 0);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -641,7 +671,7 @@ function CountryModal({
       const payload = {
         nameAr: nameAr.trim(),
         nameEn: nameEn.trim(),
-        flag: flag.trim() || "🌍",
+        flag: flag.trim() || findCountryFlag(nameAr, nameEn) || "🌍",
         images,
         order: Number(order) || 0,
         isActive,
@@ -657,6 +687,8 @@ function CountryModal({
       setSaving(false);
     }
   };
+
+  const canDetectFlag = Boolean(findCountryFlag(nameAr, nameEn));
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
@@ -684,7 +716,7 @@ function CountryModal({
                 required
                 placeholder="مثال: اليمن"
                 value={nameAr}
-                onChange={(e) => setNameAr(e.target.value)}
+                onChange={(e) => handleNameArChange(e.target.value)}
                 className="w-full rounded-xl bg-slate-950 border border-slate-800 p-2.5 text-xs text-white focus:border-amber-500 focus:outline-none"
               />
             </div>
@@ -698,23 +730,48 @@ function CountryModal({
                 required
                 placeholder="Example: Yemen"
                 value={nameEn}
-                onChange={(e) => setNameEn(e.target.value)}
+                onChange={(e) => handleNameEnChange(e.target.value)}
                 className="w-full rounded-xl bg-slate-950 border border-slate-800 p-2.5 text-xs text-white focus:border-amber-500 focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1">
-                علم الدولة (إيموجي)
-              </label>
+              <div className="flex items-center justify-between gap-1 mb-1">
+                <label className="text-xs font-bold text-slate-300">
+                  علم الدولة (إيموجي)
+                </label>
+
+                {isAutoFlag && flag ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
+                    ✨ تلقائي
+                  </span>
+                ) : isManualOverride ? (
+                  <div className="flex items-center gap-1.5">
+                    <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+                      يدوي
+                    </span>
+                    {canDetectFlag && (
+                      <button
+                        type="button"
+                        onClick={() => syncAutoFlag(nameAr, nameEn, true)}
+                        className="text-[10px] text-sky-400 hover:underline cursor-pointer"
+                        title="استعادة العلم التلقائي"
+                      >
+                        تحديث
+                      </button>
+                    )}
+                  </div>
+                ) : null}
+              </div>
+
               <input
                 type="text"
-                placeholder="🇾🇪 🇸🇦 🇦🇪 🇺🇸"
+                placeholder="يُعبأ تلقائياً عند كتابة اسم الدولة..."
                 value={flag}
-                onChange={(e) => setFlag(e.target.value)}
-                className="w-full rounded-xl bg-slate-950 border border-slate-800 p-2.5 text-base text-center text-white focus:border-amber-500 focus:outline-none"
+                onChange={(e) => handleManualFlagChange(e.target.value)}
+                className="w-full rounded-xl bg-slate-950 border border-slate-800 p-2.5 text-base text-center text-white placeholder:text-xs placeholder:text-slate-500 focus:border-amber-500 focus:outline-none"
               />
             </div>
 
