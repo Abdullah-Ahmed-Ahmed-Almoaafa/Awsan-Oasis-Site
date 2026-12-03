@@ -81,7 +81,7 @@ export default function CityBranchesPage({
       </div>
 
       {/* ترويسة المدينة */}
-      {!loading && city && (
+      {/* {!loading && city && (
         <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
@@ -101,7 +101,7 @@ export default function CityBranchesPage({
             عدد الفروع: {branches.length}
           </div>
         </div>
-      )}
+      )} */}
 
       {/* شبكة عرض الفروع */}
       {loading ? (
