@@ -25,6 +25,7 @@ import { IOffer } from "@/types/offer";
 // المكونات المستخرجة
 import ProductsTable from "@/components/admin/ProductsTable";
 import OffersTable from "@/components/admin/OffersTable";
+import LocationsManager from "@/components/admin/LocationsManager";
 
 // المودالات
 import ProductFormModal from "@/components/ProductFormModal";
@@ -33,7 +34,7 @@ import ChangePasswordModal from "@/components/ChangePasswordModal";
 import ConfirmDeleteModal from "@/components/ConfirmDeleteModal";
 import ConfirmLogoutModal from "@/components/ConfirmLogoutModal";
 
-type TabType = "products" | "offers";
+type TabType = "products" | "offers" | "locations";
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -170,7 +171,7 @@ export default function AdminDashboardPage() {
             لوحة الإدارة الشاملة
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            إدارة كافة منتجات وعروض واحة أوسان بسهولة
+            إدارة كافة منتجات وعروض ومواقع وفروع واحة أوسان بسهولة
           </p>
         </div>
 
@@ -194,7 +195,7 @@ export default function AdminDashboardPage() {
       {/* شريط التبويبات والأزرار العلوية */}
       <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 border-b border-slate-800 pb-4">
         {/* أزرار التبديل بين التبويبات */}
-        <div className="flex items-center gap-2 bg-slate-900/80 p-1.5 rounded-xl border border-slate-800">
+        <div className="flex flex-wrap items-center gap-2 bg-slate-900/80 p-1.5 rounded-xl border border-slate-800">
           <button
             onClick={() => setActiveTab("products")}
             className={`flex-1 sm:flex-initial px-5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
@@ -215,18 +216,29 @@ export default function AdminDashboardPage() {
           >
             العروض ({offers.length})
           </button>
+          <button
+            onClick={() => setActiveTab("locations")}
+            className={`flex-1 sm:flex-initial px-5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+              activeTab === "locations"
+                ? "bg-amber-500 text-slate-950 shadow"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+          >
+             إدارة المواقع والفروع
+          </button>
         </div>
 
         {/* زر الإضافة الديناميكي حسب التبويب النشط */}
         <div>
-          {activeTab === "products" ? (
+          {activeTab === "products" && (
             <button
               onClick={handleOpenAddProduct}
               className="w-full sm:w-auto rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 transition shadow cursor-pointer"
             >
               + إضافة منتج جديد
             </button>
-          ) : (
+          )}
+          {activeTab === "offers" && (
             <button
               onClick={handleOpenAddOffer}
               className="w-full sm:w-auto rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 transition shadow cursor-pointer"
@@ -237,8 +249,8 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* عرض الجدول المخصص حسب التبويب */}
-      {activeTab === "products" ? (
+      {/* عرض المحتوى المخصص حسب التبويب */}
+      {activeTab === "products" && (
         <ProductsTable
           products={products}
           loading={productsLoading}
@@ -248,7 +260,9 @@ export default function AdminDashboardPage() {
             setSelectedDeleteTarget({ id, type: "product" })
           }
         />
-      ) : (
+      )}
+
+      {activeTab === "offers" && (
         <OffersTable
           offers={offers}
           loading={offersLoading}
@@ -258,6 +272,8 @@ export default function AdminDashboardPage() {
           onToggleActive={handleToggleOfferActive}
         />
       )}
+
+      {activeTab === "locations" && <LocationsManager />}
 
       {/* جميع المودالات */}
       <ProductFormModal

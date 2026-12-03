@@ -36,6 +36,9 @@ export default function Header() {
             <Link href="/offers" className="hover:text-amber-600 transition">
               العروضات
             </Link>
+            <Link href="/locations" className="hover:text-amber-600 transition">
+              مواقعنا
+            </Link>
             <Link href="/developer" className="hover:text-amber-600 transition">
               المطور
             </Link>
@@ -96,6 +99,13 @@ export default function Header() {
               className="block py-2 text-sm font-semibold hover:text-amber-600 transition"
             >
               العروضات
+            </Link>
+            <Link
+              href="/locations"
+              onClick={() => setIsMenuOpen(false)}
+              className="block py-2 text-sm font-semibold hover:text-amber-600 transition"
+            >
+              مواقعنا
             </Link>
             <Link
               href="/developer"
