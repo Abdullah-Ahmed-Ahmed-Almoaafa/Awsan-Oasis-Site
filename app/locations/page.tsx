@@ -53,7 +53,7 @@ export default function LocationsCountriesPage() {
         <h1 className="text-3xl sm:text-4xl font-black text-amber-400 tracking-tight">
           مواقعنا وفروعنا
         </h1>
-        <p className="text-sm text-slate-300 leading-relaxed">
+        <p className="text-sm text-slate-400 leading-relaxed">
           اختر الدولة لاستكشاف المدن والمحافظات التي تتوفر فيها فروع ومحلات واحة أوسان للعسل اليمني.
         </p>
       </div>
