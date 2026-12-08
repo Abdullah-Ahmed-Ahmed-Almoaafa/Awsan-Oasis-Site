@@ -56,6 +56,11 @@ export function normalizeWhatsAppPhone(phone?: string): string {
     digits = digits.slice(2);
   }
 
+  // التحقق من أن طول الرقم ضمن النطاق الدولي المنطقي (7 إلى 15 رقماً)
+  if (digits.length < 7 || digits.length > 15) {
+    return "";
+  }
+
   return digits;
 }
 
@@ -77,11 +82,42 @@ export function buildBranchWhatsAppUrl(
 
   const message = [
     "السلام عليكم ورحمة الله وبركاته،",
-    `تحية طيبة من متجر واحة أوسان، أود الاستفسار وطلب تزويدي بالعنوان التفصيلي الدقيق وأقرب المعالم للوصول إلى (${targetBranch}).${addressHint}`,
-    "شاكر ومقدر لتعاونكم.",
+    `أود الاستفسار وطلب تزويدي بالعنوان التفصيلي الدقيق وأقرب المعالم للوصول إلى (${targetBranch}).${addressHint}`,
+    "شاكر لتعاونكم.",
   ].join("\n");
 
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+}
+
+/**
+ * التحقق من صحة رقم هاتف الفرع:
+ * - يُسمح بتركه فارغاً (لأنه اختياري).
+ * - إذا تم إدخال قيمة، يجب أن يحتوي الرقم (بعد إزالة الرموز و 00 البادئة) على 7 أرقام على الأقل.
+ */
+export function validateBranchPhone(phone?: string): {
+  valid: boolean;
+  digits: string;
+  error?: string;
+} {
+  const trimmed = (phone ?? "").trim();
+  if (!trimmed) {
+    return { valid: true, digits: "" };
+  }
+
+  let digits = trimmed.replace(/[^\d]/g, "");
+  if (digits.startsWith("00")) {
+    digits = digits.slice(2);
+  }
+
+  if (digits.length < 7) {
+    return {
+      valid: false,
+      digits,
+      error: "رقم هاتف الفرع يجب أن يتكون من 7 أرقام على الأقل.",
+    };
+  }
+
+  return { valid: true, digits };
 }
 
 // ==========================================
@@ -292,8 +328,14 @@ export async function getAllBranchesAdmin(cityId?: string): Promise<IBranch[]> {
 }
 
 export async function createBranch(data: Omit<IBranch, "id">): Promise<string> {
+  const phoneCheck = validateBranchPhone(data.phone);
+  if (!phoneCheck.valid) {
+    throw new Error(phoneCheck.error || "رقم هاتف الفرع غير صالح.");
+  }
+
   const docRef = await addDoc(collection(db, BRANCHES_COL), {
     ...data,
+    phone: (data.phone ?? "").trim(),
     googleMapsUrl: buildGoogleMapsUrl(
       data.latitude,
       data.longitude,
@@ -309,6 +351,15 @@ export async function updateBranch(
   data: Partial<IBranch>
 ): Promise<void> {
   const payload = { ...data };
+
+  if (payload.phone !== undefined) {
+    const phoneCheck = validateBranchPhone(payload.phone);
+    if (!phoneCheck.valid) {
+      throw new Error(phoneCheck.error || "رقم هاتف الفرع غير صالح.");
+    }
+    payload.phone = payload.phone.trim();
+  }
+
   if (
     payload.latitude !== undefined ||
     payload.longitude !== undefined ||

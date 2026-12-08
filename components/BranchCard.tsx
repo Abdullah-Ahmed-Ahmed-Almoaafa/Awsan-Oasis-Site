@@ -147,8 +147,8 @@ export default function BranchCard({ branch }: BranchCardProps) {
                   title="طلب العنوان التفصيلي عبر واتساب"
                   className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-1 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500 hover:text-slate-950 transition"
                 >
-                  <span>💬</span>
-                  <span>واتساب (طلب العنوان)</span>
+                  <span>🟢</span>
+                  <span>طلب العنوان عبر الواتساب</span>
                 </a>
               )}
             </div>

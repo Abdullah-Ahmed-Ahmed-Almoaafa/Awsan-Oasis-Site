@@ -21,6 +21,7 @@ import {
   updateBranch,
   deleteBranch,
   buildGoogleMapsUrl,
+  validateBranchPhone,
 } from "@/lib/locations.service";
 import MultiImageUploader from "./MultiImageUploader";
 import ConfirmDeleteModal from "@/components/ConfirmDeleteModal";
@@ -1052,6 +1053,7 @@ function BranchModal({
     initialData?.googleMapsUrl || ""
   );
   const [phone, setPhone] = useState(initialData?.phone || "");
+  const [phoneError, setPhoneError] = useState<string>("");
   const [operatingStatus, setOperatingStatus] =
     useState<BranchOperatingStatus>(initialData?.operatingStatus || "OPEN");
   const [order, setOrder] = useState<number>(initialData?.order ?? 1);
@@ -1079,6 +1081,12 @@ function BranchModal({
     setGoogleMapsUrl(generated);
   };
 
+  const handlePhoneChange = (val: string) => {
+    setPhone(val);
+    const check = validateBranchPhone(val);
+    setPhoneError(check.valid ? "" : check.error || "رقم هاتف الفرع غير صالح.");
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!countryId || !cityId || !nameAr.trim() || !address.trim()) {
@@ -1095,6 +1103,15 @@ function BranchModal({
     }
 
     const finalMapUrl = buildGoogleMapsUrl(latNum, lngNum, googleMapsUrl);
+
+    const phoneCheck = validateBranchPhone(phone);
+    if (!phoneCheck.valid) {
+      setPhoneError(
+        phoneCheck.error || "رقم هاتف الفرع يجب أن يتكون من 7 أرقام على الأقل."
+      );
+      return;
+    }
+    setPhoneError("");
 
     setSaving(true);
     try {
@@ -1121,6 +1138,11 @@ function BranchModal({
       }
       onSaved();
       onClose();
+    } catch (err: unknown) {
+      const msg =
+        (err as { message?: string })?.message || "تعذر حفظ بيانات الفرع.";
+      setPhoneError(msg);
+      alert(msg);
     } finally {
       setSaving(false);
     }
@@ -1308,16 +1330,25 @@ function BranchModal({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-bold text-slate-300 mb-1">
-                رقم هاتف الفرع (اختياري)
+                رقم هاتف الفرع (اختياري - 7 أرقام فأكثر)
               </label>
               <input
                 type="text"
                 dir="ltr"
-                placeholder="777XXXXXX"
+                placeholder="967777XXXXXX أو 9665XXXXXXXX"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="w-full rounded-xl bg-slate-950 border border-slate-800 p-2.5 text-xs text-white focus:border-amber-500 focus:outline-none"
+                onChange={(e) => handlePhoneChange(e.target.value)}
+                className={`w-full rounded-xl bg-slate-950 border p-2.5 text-xs text-white focus:outline-none ${
+                  phoneError
+                    ? "border-red-500 focus:border-red-500"
+                    : "border-slate-800 focus:border-amber-500"
+                }`}
               />
+              {phoneError && (
+                <p className="mt-1 text-[11px] font-bold text-red-400">
+                  {phoneError}
+                </p>
+              )}
             </div>
 
             <div>
