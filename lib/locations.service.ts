@@ -42,6 +42,48 @@ export function buildGoogleMapsUrl(
   return "";
 }
 
+/**
+ * تنظيف رقم الهاتف لصيغة دولية مناسبة لرابط wa.me
+ * يزيل المسافات والرموز والصفرين البادئين (00) دون افتراض مفتاح دولة واحد
+ */
+export function normalizeWhatsAppPhone(phone?: string): string {
+  if (!phone) return "";
+  let digits = phone.replace(/[^\d]/g, "");
+  if (!digits) return "";
+
+  // إزالة 00 في البداية إن وجدت (مثلاً 009665... -> 9665... أو 001... -> 1...)
+  if (digits.startsWith("00")) {
+    digits = digits.slice(2);
+  }
+
+  return digits;
+}
+
+/**
+ * إنشاء رابط واتساب رسمي لطلب العنوان التفصيلي للفرع
+ */
+export function buildBranchWhatsAppUrl(
+  phone?: string,
+  branchName?: string,
+  branchAddress?: string
+): string {
+  const cleanPhone = normalizeWhatsAppPhone(phone);
+  if (!cleanPhone) return "";
+
+  const targetBranch = branchName?.trim() || "الفرع";
+  const addressHint = branchAddress?.trim()
+    ? `\nالعنوان المسجل: ${branchAddress.trim()}`
+    : "";
+
+  const message = [
+    "السلام عليكم ورحمة الله وبركاته،",
+    `تحية طيبة من متجر واحة أوسان، أود الاستفسار وطلب تزويدي بالعنوان التفصيلي الدقيق وأقرب المعالم للوصول إلى (${targetBranch}).${addressHint}`,
+    "شاكر ومقدر لتعاونكم.",
+  ].join("\n");
+
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+}
+
 // ==========================================
 // 1. خدمات الدول (Countries)
 // ==========================================

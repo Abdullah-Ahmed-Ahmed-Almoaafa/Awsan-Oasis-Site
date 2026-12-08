@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { IBranch } from "@/types/location";
-import { buildGoogleMapsUrl } from "@/lib/locations.service";
+import { buildGoogleMapsUrl, buildBranchWhatsAppUrl } from "@/lib/locations.service";
 
 interface BranchCardProps {
   branch: IBranch;
@@ -17,6 +17,12 @@ export default function BranchCard({ branch }: BranchCardProps) {
     branch.latitude,
     branch.longitude,
     branch.googleMapsUrl
+  );
+
+  const whatsappUrl = buildBranchWhatsAppUrl(
+    branch.phone,
+    branch.nameAr,
+    branch.address
   );
 
   useEffect(() => {
@@ -119,17 +125,32 @@ export default function BranchCard({ branch }: BranchCardProps) {
             </p>
           )}
 
-          {/* رقم الهاتف إن وجد */}
+          {/* رقم الهاتف وزر التواصل عبر واتساب عند توفر الرقم */}
           {branch.phone && (
-            <div className="flex items-center gap-1.5 text-xs text-slate-300 pt-1">
-              <span className="text-amber-400">📞</span>
-              <a
-                href={`tel:${branch.phone}`}
-                dir="ltr"
-                className="hover:text-amber-400 transition font-bold"
-              >
-                {branch.phone}
-              </a>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5">
+              <div className="flex items-center gap-1.5 text-xs text-slate-300">
+                <span className="text-amber-400">📞</span>
+                <a
+                  href={`tel:${branch.phone}`}
+                  dir="ltr"
+                  className="hover:text-amber-400 transition font-bold"
+                >
+                  {branch.phone}
+                </a>
+              </div>
+
+              {whatsappUrl && (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="طلب العنوان التفصيلي عبر واتساب"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-1 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500 hover:text-slate-950 transition"
+                >
+                  <span>💬</span>
+                  <span>واتساب (طلب العنوان)</span>
+                </a>
+              )}
             </div>
           )}
         </div>
@@ -143,7 +164,7 @@ export default function BranchCard({ branch }: BranchCardProps) {
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 w-full rounded-lg bg-amber-500 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition shadow-md"
             >
-              <span>🗺️</span>
+              <span>🌏</span>
               <span>عرض الموقع على الخريطة / الاتجاهات</span>
             </a>
           ) : (
