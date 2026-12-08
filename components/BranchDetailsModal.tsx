@@ -12,10 +12,11 @@ interface BranchDetailsModalProps {
   onClose: () => void;
 }
 
-function extractCoordsFromMapsUrl(url?: string | null): { lat: number; lng: number } | null {
+function extractCoordsFromMapsUrl(
+  url?: string | null
+): { lat: number; lng: number } | null {
   if (!url) return null;
 
-  // مثال: @15.3694,44.1910,15z أو !3d15.3694!4d44.1910 أو q=15.3694,44.1910
   const patterns = [
     /@(-?\d+\.\d+),(-?\d+\.\d+)/,
     /[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/,
@@ -80,7 +81,10 @@ export default function BranchDetailsModal({
       (branch.latitude !== 0 || branch.longitude !== 0);
 
     if (hasDirectCoords) {
-      return { lat: branch.latitude as number, lng: branch.longitude as number };
+      return {
+        lat: branch.latitude as number,
+        lng: branch.longitude as number,
+      };
     }
 
     return extractCoordsFromMapsUrl(branch.googleMapsUrl);
@@ -102,7 +106,7 @@ export default function BranchDetailsModal({
 
   const embedMapUrl = resolvedCoords
     ? `https://maps.google.com/maps?q=${resolvedCoords.lat},${resolvedCoords.lng}&z=15&output=embed`
-    : branch.address
+    : mapLink && branch.address
     ? `https://maps.google.com/maps?q=${encodeURIComponent(branch.address)}&z=15&output=embed`
     : "";
 
@@ -324,7 +328,7 @@ export default function BranchDetailsModal({
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                    <span className="text-amber-600">🗺️</span>
+                    <span className="text-amber-600">🌍</span>
                     <span>الموقع الجغرافي</span>
                   </h3>
                   {resolvedCoords && (
@@ -337,7 +341,7 @@ export default function BranchDetailsModal({
                   )}
                 </div>
 
-                {embedMapUrl ? (
+                {mapLink && embedMapUrl ? (
                   <div className="h-44 w-full rounded-xl overflow-hidden border border-amber-200/80 bg-white shadow-2xs">
                     <iframe
                       title={`خريطة موقع ${branch.nameAr}`}
@@ -348,15 +352,9 @@ export default function BranchDetailsModal({
                     />
                   </div>
                 ) : (
-                  <div className="h-44 w-full rounded-xl bg-white border border-dashed border-amber-300/80 flex flex-col items-center justify-center p-4 text-center">
-                    <span className="text-3xl mb-1.5">📍</span>
-                    <p className="text-xs font-bold text-slate-800">
-                      {branch.address}
-                    </p>
-                    <p className="text-[11px] text-slate-500 mt-1">
-                      {mapLink
-                        ? "اضغط على زر الاتجاهات أدناه لفتح الموقع على الخريطة"
-                        : "يمكنك طلب العنوان التفصيلي عبر الواتساب عند توفر رقم الفرع"}
+                  <div className="h-44 w-full rounded-xl bg-amber-50/70 border border-amber-200/60 flex flex-col items-center justify-center p-4 text-center">
+                    <p className="text-xs font-semibold text-slate-500">
+                      رابط الخريطة غير متوفر حالياً
                     </p>
                   </div>
                 )}
