@@ -48,7 +48,7 @@ export default function LocationsCountriesPage() {
       {/* ترويسة الصفحة */}
       <div className="text-center max-w-2xl mx-auto space-y-3">
         <span className="inline-block rounded-full bg-amber-500/10 border border-amber-500/30 px-4 py-1 text-xs font-bold text-amber-400">
-          🌍 حضورنا الإقليمي والدولي
+          حضورنا الإقليمي والدولي
         </span>
         <h1 className="text-3xl sm:text-4xl font-black text-amber-400 tracking-tight">
           مواقعنا وفروعنا
