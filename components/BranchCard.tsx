@@ -105,16 +105,19 @@ export default function BranchCard({ branch }: BranchCardProps) {
       {/* 2. قسم تفاصيل الفرع */}
       <div className="p-4 flex flex-col justify-between flex-1 gap-3 bg-white">
         <div className="space-y-2.5">
-          <div>
-            <h3 className="text-base font-extrabold text-slate-900 group-hover:text-amber-700 transition-colors">
-              {branch.nameAr}
-            </h3>
-            {branch.nameEn && branch.nameEn !== branch.nameAr && (
-              <span className="text-[11px] text-amber-800/80 font-medium">
-                {branch.nameEn}
-              </span>
-            )}
-          </div>
+          <div className="flex items-baseline justify-between gap-2">
+  <h3 className="text-base font-extrabold text-slate-900 group-hover:text-amber-700 transition-colors">
+    {branch.nameAr}
+  </h3>
+  {branch.nameEn && branch.nameEn !== branch.nameAr && (
+    <span
+      dir="ltr"
+      className="text-[11px] text-amber-800/80 font-medium text-left flex-shrink-0"
+    >
+      {branch.nameEn}
+    </span>
+  )}
+</div>
 
           {/* العنوان التفصيلي */}
           <div className="flex items-start gap-1.5 text-xs text-slate-700 bg-amber-50/60 p-2.5 rounded-xl border border-amber-200/70">
@@ -168,7 +171,7 @@ export default function BranchCard({ branch }: BranchCardProps) {
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 w-full rounded-xl bg-amber-500 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition shadow-2xs"
             >
-              <span>🗺️</span>
+              <span>🌍</span>
               <span>عرض الموقع على الخريطة / الاتجاهات</span>
             </a>
           ) : (
